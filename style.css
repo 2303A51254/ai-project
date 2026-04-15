@@ -1,0 +1,247 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  animation: fadeIn 1s ease-in;
+  overflow-x: hidden; /* 🔥 prevent shifting */
+}
+
+/* FADE IN */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* MAIN CONTAINER */
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+/* LEFT SIDE */
+.left {
+  width: 50%;
+  background: #f5f1e6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: zoomIn 1.5s ease;
+}
+
+/* RIGHT SIDE */
+.right {
+  width: 50%;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* LOGIN BOX */
+.login-box {
+  background: #f5f1e6;
+  padding: 40px;
+  border-radius: 10px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: slideUp 0.8s ease;
+}
+
+.login-box h2 {
+  margin-bottom: 10px;
+}
+
+/* INPUTS + SELECT */
+.login-box input,
+.login-box select {
+  width: 90%;
+  padding: 10px;
+  margin: 15px 0;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 10px;
+  background: black;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: #333;
+}
+
+/* INPUT FOCUS */
+input:focus, select:focus {
+  outline: none;
+  border: 2px solid black;
+  box-shadow: 0 0 5px #999;
+}
+
+/* ANIMATIONS */
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 400px;
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+}
+
+/* OVERLAY */
+.overlay {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* HERO TEXT */
+.overlay h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 72px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: 8px;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.45);
+}
+
+.overlay p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: rgba(255,255,255,0.88);
+  margin-top: 0;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.3);
+}
+
+/* 🔥 MENU ICON FIXED */
+.menu-icon {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  font-size: 28px;
+  color: black;
+  cursor: pointer;
+  z-index: 3000;
+}
+
+/* 🔥 SIDEBAR FIXED */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: -300px;   /* hidden properly */
+  width: 300px;
+  height: 100vh;
+  background: #f5f1e6;
+  padding: 20px;
+  transition: right 0.4s ease;  /* 🔥 important */
+  z-index: 2000;
+  box-sizing: border-box;       /* 🔥 prevents overflow */
+}
+
+.sidebar.active {
+  right: 0;   /* fully visible */
+}
+
+/* PROFILE */
+.profile {
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+/* MENU ITEMS */
+.menu-items p {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+/* BOOK FORM */
+#bookSection input {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 8px;
+}
+
+#bookSection button {
+  width: 100%;
+  padding: 10px;
+  background: black;
+  color: white;
+}
+
+/* BOOKINGS */
+#viewSection {
+  margin-top: 15px;
+}
+
+/* LOGOUT */
+.logout {
+  position: absolute;
+  bottom: 60px;
+  width: 90%;
+  cursor: pointer;
+}
+
+/* BACK BUTTON */
+.back-btn {
+  position: absolute;
+  bottom: 10px;
+  width: 90%;
+}
+
+.back-btn button {
+  width: 100%;
+  padding: 10px;
+  background: black;
+  color: white;
+}
+html, body {
+  overflow-x: hidden;
+}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - Reddy Events</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f5f1e6; font-family: 'Playfair Display', serif; }
+    .admin-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid black; padding-bottom: 15px; }
+    .admin-header h1 { font-family: 'Cinzel', serif; font-size: 28px; letter-spacing: 3px; margin: 0; }
+    .admin-header button { width: auto; padding: 10px 20px; background: black; color: white; border: none; cursor: pointer; font-family: 'Cinzel', serif; letter-spacing: 1px; }
+    .tab-bar { display: flex; gap: 10px; margin-bottom: 25px; }
+    .tab-bar button { width: auto; padding: 10px 24px; font-family: 'Cinzel', serif; letter-spacing: 1px; font-size: 13px; background: white; color: black; border: 1.5px solid black; }
+    .tab-bar button.active { background: black; color: white; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+    th { background: black; color: white; padding: 14px 16px; text-align: left; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 1px; }
+    td { padding: 12px 16px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #faf8f3; }
+    tr.completed-row td { background: #f0fff4; opacity: 0.8; }
+    .empty-msg { text-align: center; padding: 40px; color: #999; font-style: italic; }
+    .badge { display: inline-block; background: #f0ede4; padding: 3px 10px; border-radius: 20px; font-size: 12px; }
+    .status-pending { display: inline-block; background: #fff8e1; color: #b8860b; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #f0c040; }
+    .status-completed { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #81c784; }
+    .btn-complete { width: auto; padding: 7px 14px; background: #111; color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: 'Playfair Display', serif; transition: 0.2s; }
+    .btn-complete:hover { background: #2e7d32; transform: scale(1.03); }
+    .btn-complete:disabled { background: #aaa; cursor: not-allowed; transform: none; }
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+    .filter-bar label { font-size: 13px; color: #555; }
+    .filter-bar select { padding: 7px 12px; border: 1.5px solid #ccc; border-radius: 6px; font-family: 'Playfair Display', serif; font-size: 13px; background: white; }
+  </style>
+</head>
+<body>
+
+<div class="admin-wrapper">
+  <div class="admin-header">
+    <h1>⚙️ ADMIN PANEL</h1>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="tab-bar">
+    <button class="active" onclick="showTab('bookings')">📋 All Bookings</button>
+    <button onclick="showTab('users')">👥 All Users</button>
+  </div>
+
+  <div id="bookingsTab">
+    <div class="filter-bar">
+      <label>Filter:</label>
+      <select id="statusFilter" onchange="loadBookings()">
+        <option value="all">All Bookings</option>
+        <option value="pending">⏳ Pending</option>
+        <option value="completed">✅ Completed</option>
+      </select>
+    </div>
+    <div id="bookingsContent"></div>
+  </div>
+
+  <div id="usersTab" style="display:none;"></div>
+</div>
+
+<script>
+const API = "http://localhost:3001";
+
+window.onload = function () {
+  const role = localStorage.getItem('userRole');
+  if (role !== 'admin') { window.location.href = 'index.html'; return; }
+  loadBookings();
+};
+
+function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-bar button').forEach((b, i) => {
+    b.classList.toggle('active', (tab === 'bookings' && i === 0) || (tab === 'users' && i === 1));
+  });
+  document.getElementById('bookingsTab').style.display = tab === 'bookings' ? 'block' : 'none';
+  document.getElementById('usersTab').style.display = tab === 'users' ? 'block' : 'none';
+  if (tab === 'bookings') loadBookings();
+  if (tab === 'users') loadUsers();
+}
+
+async function loadBookings() {
+  const filter = document.getElementById('statusFilter').value;
+  const res = await fetch(`${API}/admin/bookings`);
+  const data = await res.json();
+  const filtered = filter === 'all' ? data : data.filter(b => (b.status || 'pending') === filter);
+
+  if (filtered.length === 0) {
+    document.getElementById('bookingsContent').innerHTML = '<p class="empty-msg">No bookings found.</p>';
+    return;
+  }
+
+  let html = `<table><tr><th>#</th><th>Email</th><th>Event</th><th>Date</th><th>Phone</th><th>Status</th><th>Action</th></tr>`;
+  filtered.forEach((b, i) => {
+    const isCompleted = (b.status || 'pending') === 'completed';
+    html += `<tr class="${isCompleted ? 'completed-row' : ''}">
+      <td>${i + 1}</td>
+      <td>${b.email}</td>
+      <td><span class="badge">${b.eventName}</span></td>
+      <td>${b.date}</td>
+      <td>${b.phone}</td>
+      <td><span class="${isCompleted ? 'status-completed' : 'status-pending'}">${isCompleted ? '✅ Completed' : '⏳ Pending'}</span></td>
+      <td>
+        <button class="btn-complete" onclick="markCompleted(${b.id}, this)" ${isCompleted ? 'disabled' : ''}>
+          ${isCompleted ? 'Done' : '✔ Mark Complete'}
+        </button>
+      </td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('bookingsContent').innerHTML = html;
+}
+
+async function markCompleted(id, btn) {
+  if (!confirm('Mark this appointment as completed?')) return;
+  btn.disabled = true;
+  btn.innerText = 'Updating...';
+  const res = await fetch(`${API}/admin/booking/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  const data = await res.json();
+  if (data.success) { loadBookings(); }
+  else { alert('Something went wrong!'); btn.disabled = false; btn.innerText = '✔ Mark Complete'; }
+}
+
+async function loadUsers() {
+  const res = await fetch(`${API}/admin/users`);
+  const data = await res.json();
+  if (data.length === 0) { document.getElementById('usersTab').innerHTML = '<p class="empty-msg">No users registered yet.</p>'; return; }
+  let html = `<table><tr><th>#</th><th>Name</th><th>Email</th></tr>`;
+  data.forEach((u, i) => { html += `<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}</td></tr>`; });
+  html += '</table>';
+  document.getElementById('usersTab').innerHTML = html;
+}
+</script>
+</body>
+</html>
